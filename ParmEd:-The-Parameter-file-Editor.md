@@ -10,7 +10,7 @@ ParmEd is also released as part of AmberTools.  However, given ParmEd's rapid pa
 
 There are two primary components to ParmEd.  The first is the underlying class hierarchy, written in pure Python, which provides reliable parsers for a wide range of Amber and CHARMM file formats including AMBER topology, coordinate, NetCDF restart, and NetCDF trajectory files as well as the protein structure file (PSF), residue topology file (RTF), parameter file (PAR), stream file (STR), coordinate file, and restart file used by CHARMM.
 
-The second component is the set of ParmEd `Action` classes that allow you to interact and modify Amber topology files reliably in order to make targeted changes to the underlying Hamiltonian.  An interpreter was written that will read user input (in the form of typing from a terminal or in the form of a prepared script) and perform the various `Action`s on the topology files.
+The second component is the set of ParmEd `Action` classes that allow you to interact with and modify Amber topology files reliably in order to make targeted changes to the underlying Hamiltonian.  An interpreter was written that will read user input (in the form of typing from a terminal or in the form of a prepared script) and perform the various `Action`s on the topology files.
 
 I recently added OpenMM capabilities to the underlying classes (the first component described).  API documentation as well as detailed, annotated examples for using the classes here to perform simulations using OpenMM is provided in the pages listed below.
 
