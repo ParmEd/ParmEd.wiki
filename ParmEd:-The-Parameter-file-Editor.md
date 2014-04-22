@@ -90,10 +90,10 @@ The ``OpenMMAmberParm`` and ``OpenMMChamberParm`` classes in ``chemistry.amber.o
 
 These files provide an almost identical interface as the Amber file classes in OpenMM's application layer, but these classes are compatible with the ParmEd API and they work for old-style topology files.
 
-[[Click here to see some examples for running OpenMM Simulations with Amber files|OpenMM with Amber Files]]
+[Click here to see some examples for running OpenMM Simulations with Amber files](http://swails.github.io/ParmEd/examples/amber/index.html)
 
 ### Running a simulation with CHARMM files
 
 The ``OpenMMCharmmPsfFile`` class in ``chemistry.charmm.openmmloader`` can be used to perform calculations with OpenMM directly.  These files have a very similar interface as the Amber file classes described above. 
 
-[[Click here to see some examples for running OpenMM Simulations with CHARMM files|OpenMM with CHARMM Files]]
+[Click here to see some examples for running OpenMM Simulations with CHARMM files](http://swails.github.io/ParmEd/examples/charmm/index.html)
