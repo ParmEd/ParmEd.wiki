@@ -99,3 +99,9 @@ These files provide an almost identical interface as the Amber file classes in O
 The ``OpenMMCharmmPsfFile`` class in ``chemistry.charmm.openmmloader`` can be used to perform calculations with OpenMM directly.  These files have a very similar interface as the Amber file classes described above. 
 
 [Click here to see some examples for running OpenMM Simulations with CHARMM files](http://swails.github.io/ParmEd/examples/charmm/index.html)
+
+### Some tricks and recipes for OpenMM Simulations
+
+OpenMM is designed to be a highly flexible library.  That comes with a cost -- it's not always clear if you can do something you want to or how to do it.  I've created a page where people can share their tricks and bits of wisdom through code samples and brief explanations on this Wiki.  Many of them assume familiarity with the AMBER or CHARMM Python examples available [here](http://swails.github.io/ParmEd/examples/index.html).
+
+[Click here to visit the page of OpenMM Tricks and Recipes](OpenMM-Tricks-And-Recipes)
