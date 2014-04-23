@@ -1,3 +1,5 @@
+# ParmEd: The Parameter file Editor
+
 Welcome to the ParmEd wiki!
 
 Please feel free to add to this page with any corrections, wisdoms, tricks, or anything else you think may make this a better resource for users.
