@@ -18,9 +18,9 @@ This is the graphical, _cpptraj_-like interface to the ParmEd functionality.  Li
 parmed.py [<prmtop>] [<script>]
 ```
 
-If you do not provide a, you will be asked to supply one.  If you do not supply a `script` with ParmEd commands, it will read your commands from standard input, just like ptraj.
+If you do not supply a `script` with ParmEd commands, it will read your commands from standard input, just like ptraj.
 
-If you want help at any point, just use the {{help [<action>]}} command.  If you do not provide an {{action}}, you get a detailed overview of all available commands.  If you do provide an {{action}}, you will get a detailed overview of how to use that particular action and what it does.  Shown below is an example:
+If you want help at any point, just use the `help [<action>]` command.  If you do not provide an `action`, you get a detailed overview of all available commands.  If you do provide an `action`, you will get a detailed overview of how to use that particular action and what it does.  Shown below is an example:
 
 ```
 bash$ ./parmed.py -n
