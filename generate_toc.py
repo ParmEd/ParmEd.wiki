@@ -24,15 +24,15 @@ for page in pages:
     for line in lines:
         if line.startswith('# '):
             label = line[1:].strip()
-            url = '#' + label.lower().replace(' ', '-')
+            url = '#' + label.lower().replace(' ', '-').replace('`', '')
             tocstring += '* [%s](%s)\n' % (label, url)
         elif line.startswith('## '):
             label = line[2:].strip()
-            url = '#' + label.lower().replace(' ', '-')
+            url = '#' + label.lower().replace(' ', '-').replace('`', '')
             tocstring += '    * [%s](%s)\n' % (label, url)
         elif line.startswith('### '):
             label = line[3:].strip()
-            url = '#' + label.lower().replace(' ', '-')
+            url = '#' + label.lower().replace(' ', '-').replace('`', '')
             tocstring += '        * [%s](%s)\n' % (label, url)
     tocstring += '\n***\n\n'
 

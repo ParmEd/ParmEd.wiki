@@ -9,7 +9,7 @@
     * [Changing Bonds](#changing-bonds)
     * [Changing Angles](#changing-angles)
     * [Changing Dihedrals](#changing-dihedrals)
-        * [`addDihedral`](#`adddihedral`)
+        * [`addDihedral`](#adddihedral)
 * [Changing Implicit Solvent Radii](#changing-implicit-solvent-radii)
 * [Generating Stripped Topologies](#generating-stripped-topologies)
 * [ParmEd Extensions and Scripts](#parmed-extensions-and-scripts)
