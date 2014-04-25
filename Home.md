@@ -4,7 +4,7 @@
     * [The ParmEd interpreter](#the-parmed-interpreter)
     * [The `chemistry` package and API](#the-`chemistry`-package-and-api)
     * [The `ParmedTools` package and API](#the-`parmedtools`-package-and-api)
-    * [Using the OpenMM API in `chemistry`](#using-the-openmm-api-in-`chemistry`)
+    * [Using the OpenMM API in `chemistry`](#using-the-openmm-api-in-chemistry)
         * [Running a simulation with Amber files](#running-a-simulation-with-amber-files)
         * [Running a simulation with CHARMM files](#running-a-simulation-with-charmm-files)
         * [Some tricks and recipes for OpenMM Simulations](#some-tricks-and-recipes-for-openmm-simulations)
