@@ -307,3 +307,120 @@ sim.reporters.append(
 print('Running dynamics')
 sim.step(10000)
 ```
+
+## Using Restart Files
+
+Restart files should be familiar to Amber and CHARMM users.  For Amber users, restart files use the same format as input coordinate files.  CHARMM users, on the other hand, have a _different_ format for their restart files which more resembles the checkpoint files described above.
+
+The OpenMM functionality in ParmEd supports reading both CHARMM and Amber-style restart files, but can only _write_ using the Amber formats (NetCDF or ASCII).  I developed a simple OpenMM-based format for CHARMM users.  The following sections will demonstrate restart file use for Amber and CHARMM simulations.
+
+### Restarts in AMBER
+
+Amber users should be familiar with their simulations in _sander_ or _pmemd_ writing out restart files periodically throughout a simulation.  You can use the ``RestartReporter`` in the ``chemistry.amber.openmmreporters`` module.  To add a `RestartReporter`, the following lines may be added to one of the Amber examples (don't forget to import ``RestartReporter`` from `chemistry.amber.openmmreporters` at the top of the script!):
+
+```Python
+restrt = RestartReporter('my_restart.rst7', 10000, parm.ptr('natom'), uses_pbc=True)
+sim.reporters.append(restrt)
+```
+
+In this example we assume that periodic boundary conditions are used (if your simulation uses implicit solvent, make sure you change `uses_pbc` accordingly).  We then add this to the list of reporters for our `Simulation` object. (You can also add the `netcdf=True` command to write a full-double precision restart file in the NetCDF format -- these files can be read natively by `AmberParm` and the format is automatically detected).
+
+Another little trick: if the report interval (10000 in the example above) is not a multiple of the number of MD steps you are doing, you can add the following code at the end of your program to ensure that a restart file is written out with the final positions and velocities (this is why we assigned the `RestrtReporter` to a variable before adding it to the `Simulation`!).
+
+```Python
+state = sim.context.getState(getPositions=True, getVelocities=True, enforcePeriodicBox=True)
+restrt.report(sim, state)
+```
+
+Note on the above: `enforcePeriodicBox` should be set to `False` if you are not using periodic boundary conditions.
+
+To _use_ a restart file, just use the restart file name you generated in the `AmberParm` declaration at the top of the script and make sure you add the line
+
+```Python
+sim.context.setVelocities(parm.velocities)
+```
+
+at the same time you set the positions as well.
+
+### Restarts in CHARMM
+
+To facilitate writing restart files with all of the helpful information about your system (positions, velocities, and box vectors), two functions are provided in the `chemistry.charmm.openmmloader` module called `read_restart` and `write_restart`, respectively.  Writing restart files could not be easier.  At the very end of your script (starting from one of the CHARMM examples), add the following command:
+
+```Python
+write_restart('my_restart.restart', sim)
+```
+
+where `sim` is your `Simulation` object (don't forget to import `write_restart` from `chemistry.charmm.openmmloader` at the top of your script!)
+
+Using restarts allows you to simplify your scripts a bit.  The following code listing is taken from the explicit solvent CHARMM example and assumes you wrote `my_restart.restart` on the previous MD chunk:
+
+```Python
+#!/usr/bin/env python
+from __future__ import division, print_function
+
+import sys
+
+# OpenMM Imports
+import simtk.unit as u
+import simtk.openmm as mm
+import simtk.openmm.app as app
+
+# ParmEd Imports
+from chemistry.charmm.openmmloader import (OpenMMCharmmPsfFile as CharmmPsfFile,
+                                           read_restart, write_restart)
+from chemistry.charmm.parameters import CharmmParameterSet
+from chemistry.amber.openmmreporters import (
+            AmberStateDataReporter as AKMAStateDataReporter)
+
+# Load the CHARMM files
+print('Loading CHARMM files...')
+params = CharmmParameterSet('toppar/par_all36_prot.prm',
+                            'toppar/toppar_water_ions.str')
+ala2_solv = CharmmPsfFile('ala2_charmmgui.psf')
+ala2_crds = read_restart('my_restart.restart')
+ala2_solv.boxVectors = ala2_crds.boxVectors
+
+# Create the OpenMM system
+print('Creating OpenMM System')
+system = ala2_solv.createSystem(params, nonbondedMethod=app.PME,
+                                nonbondedCutoff=12.0*u.angstroms,
+                                constraints=app.HBonds,
+                                switchDistance=10.0*u.angstroms,
+)
+
+# Create the integrator to do Langevin dynamics
+integrator = mm.LangevinIntegrator(
+                        300*u.kelvin,       # Temperature of heat bath
+                        1.0/u.picoseconds,  # Friction coefficient
+                        2.0*u.femtoseconds, # Time step
+)
+
+# Define the platform to use; CUDA, OpenCL, CPU, or Reference. Or do not specify
+# the platform to use the default (fastest) platform
+platform = mm.Platform.getPlatformByName('CUDA')
+prop = dict(CudaPrecision='mixed') # Use mixed single/double precision
+
+# Create the Simulation object
+sim = app.Simulation(ala2_solv.topology, system, integrator, platform, prop)
+
+# Set the particle positions and velocities
+sim.context.setPositions(ala2_crds.positions)
+sim.context.setVelocities(ala2_crds.velocities)
+
+# Set up the reporters to report energies and coordinates every 100 steps
+sim.reporters.append(
+        AKMAStateDataReporter(sys.stdout, 100, step=True, potentialEnergy=True,
+                              kineticEnergy=True, temperature=True,
+                              volume=True, density=True)
+)
+sim.reporters.append(app.DCDReporter('ala2_solv.dcd', 100))
+
+# Run dynamics
+print('Running dynamics')
+sim.step(10000)
+
+# Write another restart file
+write_restart('my_restart2.restart', sim)
+```
+
+In the above example, notice that we got rid of the code computing the box and just used the information in the restart file instead.  Likewise, we also set the velocities on the `Context` from the restart file as well.
