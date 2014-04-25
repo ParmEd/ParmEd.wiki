@@ -1,5 +1,3 @@
-[[_TOC_]]
-
 # ParmEd: The Parameter file Editor
 
 Welcome to the ParmEd wiki!
