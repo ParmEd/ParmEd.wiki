@@ -1,3 +1,7 @@
+#### Table of Contents
+
+* [What is ParmEd](#what-is-parmed)
+
 # ParmEd: The Parameter file Editor
 
 Welcome to the ParmEd wiki!
