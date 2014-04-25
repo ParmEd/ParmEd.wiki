@@ -84,7 +84,7 @@ For CHARMM files (where `parm` was instantiated via `CharmmPsfFile`), the code w
 # First compute the system mass
 total_mass = sum([a.mass for a in parm.atom_list]) * u.dalton
 for i, atom in enumerate(parm.atom_list):
-    if atom.residue.resname in ('WAT', 'HOH'):
+    if atom.residue.resname in ('WAT', 'HOH', 'TIP3'):
         continue # Skip these atoms
     if atom.name in ('SOD', 'CLA'):
         continue
