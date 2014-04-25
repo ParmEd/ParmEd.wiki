@@ -1,4 +1,16 @@
 #!/usr/bin/env python
+"""
+This script quickly parses through all of the github markdown files (ending in
+.md) and parses out all of the headers, secondary headers, and tertiary headers
+and arranges them into a nested bullet list that preserves the document
+structure. The TOC entries are hyperlinks into the page where that section
+starts.
+
+It adds the table of contents to the top of each page followed by a horizontal
+rule to separate it from the rest of the text.  This script ignores and
+overwrites any existing table of contents that may have been added by previous
+invocations of this script.
+"""
 
 import glob
 
