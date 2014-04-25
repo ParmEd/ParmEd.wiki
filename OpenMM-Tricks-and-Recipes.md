@@ -16,7 +16,7 @@ This is done in OpenMM by using a `CustomExternalForce` object and adding it to 
 
 The following chunk of Python code can be inserted into the sample Amber scripts [shown here](http://swails.github.io.ParmEd/examples/amber/index.html) following the call to `createSystem` and will implement positional restraints on all atoms named CA, C, or N (protein backbone).  Note in this example, we assume that `parm` is the `AmberParm` instance instantiated at the beginning of the script.
 
-```
+```Python
 force = mm.CustomExternalForce("k*((x-x0)^2+(y-y0)^2+(z-z0)^2)")
 force.addGlobalParameter("k", 5.0)
 force.addPerParticleParameter("x0")
@@ -30,7 +30,7 @@ system.addForce(force)
 
 For CHARMM systems, detecting the atom name is slightly different, and the `parm` object (instantiated from `CharmmPsfFile`) does not contain positions -- you must have used a separate object like `CharmmCrdFile`, `CharmmRstFile`, or `PDBFile` to load coordinates.  This example assumes that file was assigned to the variable name `coords` and `simtk.openmm` is imported as `mm` (as is true in all of the example scripts).
 
-```
+```Python
 force = mm.CustomExternalForce("k*((x-x0)^2+(y-y0)^2+(z-z0)^2)")
 force.addGlobalParameter("k", 5.0)
 force.addPerParticleParameter("x0")
@@ -50,7 +50,7 @@ OpenMM adopts the convention that any particle with a mass of 0 will be constrai
 
 The following example code should be inserted after the call to `createSystem` in the given examples.  In this case, we will constrain all atoms that are _not_ solvent (and I will assume that we have only added sodium and chloride ions).  This code chunk assumes you are using AMBER files and that the `AmberParm` class has been instantiated with the name `parm`.
 
-```
+```Python
 # First compute the system mass
 total_mass = sum(parm.parm_data['MASS']) * u.dalton
 for i, atom in enumerate(parm.atom_list):
@@ -63,7 +63,7 @@ for i, atom in enumerate(parm.atom_list):
 
 For CHARMM files (where `parm` was instantiated via `CharmmPsfFile`), the code would look like this:
 
-```
+```Python
 # First compute the system mass
 total_mass = sum([a.mass for a in parm.atom_list]) * u.dalton
 for i, atom in enumerate(parm.atom_list):
@@ -76,7 +76,7 @@ for i, atom in enumerate(parm.atom_list):
 
 At the end of your script where you start adding reporters, if you request the density be added the code should look something like this (where `AmberStateDataReporter` may be `AKMAStateDataReporter` or just `StateDataReporter`, depending on what reporter you're using and how you imported it):
 
-```
+```Python
 sim.reporters.append(
         AmberStateDataReporter(sys.stdout, 100, step=True, potentialEnergy=True,
                                kineticEnergy=True, temperature=True,
@@ -100,7 +100,7 @@ This approach is commonly used for isotropic systems (such as a free protein or 
 
 To add an isotropic-scaling barostat starting from one of the examples using Amber or CHARMM files, the following piece of code can be added _after_ the call to `createSystem` (and assumes `simtk.openmm` was imported as `mm`, as is the case in all of the example scripts):
 
-```
+```Python
 barostat = mm.MonteCarloBarostat(1.0*u.bar, 300.0*u.kelvin, 25)
 system.addForce(barostat)
 ```
@@ -113,7 +113,7 @@ Please familiarize yourself with the isotropic pressure scaling section above.  
 
 When your system is anisotropic -- like a solid surface or a lipid bilayer -- you need to use anisotropic pressure scaling instead of isotropic pressure scaling.  The code sample for an anisotropic barostat is shown below:
 
-```
+```Python
 barostat = mm.AniosotropicMonteCarloBarostat(
                     1.0*u.bar, 300.0*u.kelvin, scaleX=True,
                     scaleY=True, scaleZ=True, frequency=25
