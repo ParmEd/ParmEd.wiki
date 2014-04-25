@@ -6,7 +6,7 @@
 * [First compute the system mass](#first-compute-the-system-mass)
 * [Simulating at Constant Pressure](#simulating-at-constant-pressure)
     * [Isotropic pressure coupling](#isotropic-pressure-coupling)
-* [Anisotropic pressure coupling](#anisotropic-pressure-coupling)
+    * [Anisotropic pressure coupling](#anisotropic-pressure-coupling)
 
 ***
 
@@ -119,7 +119,7 @@ system.addForce(barostat)
 
 This code sample sets the barostat to attempt volume changes every 25 steps. The temperature is used in the Monte Carlo exchange probability calculation, but the barostat does *NOT* act as a thermostat.  If you use a barostat, you _must_ also use some type of temperature control like the `LangevinIntegrator` or `AndersenThermostat`.  The target temperature given to the integrator or thermostat should match the temperature you gave to the barostat, but none of this is explicitly checked by OpenMM.
 
-# Anisotropic pressure coupling
+## Anisotropic pressure coupling
 
 Please familiarize yourself with the isotropic pressure scaling section above.  All that is presented here is the new code sample.
 
