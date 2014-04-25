@@ -1,10 +1,3 @@
-#### Table of Contents
-
-* [What is ParmEd](#what-is-parmed)
-   * [The ParmEd Interpreter](#the-parmed-interpreter)
-
-***
-
 # ParmEd: The Parameter file Editor
 
 Welcome to the ParmEd wiki!
