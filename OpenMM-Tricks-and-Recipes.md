@@ -2,8 +2,6 @@
 * [Fixing atomic positions](#fixing-atomic-positions)
     * [Positional restraints](#positional-restraints)
     * [Particle constraints](#particle-constraints)
-* [First compute the system mass](#first-compute-the-system-mass)
-* [First compute the system mass](#first-compute-the-system-mass)
 * [Simulating at Constant Pressure](#simulating-at-constant-pressure)
     * [Isotropic pressure coupling](#isotropic-pressure-coupling)
     * [Anisotropic pressure coupling](#anisotropic-pressure-coupling)

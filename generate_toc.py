@@ -21,7 +21,13 @@ for page in pages:
             break
     lines = lines[startline:]
     tocstring = '#### Table of Contents\n'
+    inside_codeblock = False
     for line in lines:
+        if line.startswith('```'):
+            inside_codeblock = not inside_codeblock
+            continue
+        if inside_codeblock:
+            continue
         if line.startswith('# '):
             label = line[1:].strip()
             url = '#' + label.lower().replace(' ', '-').replace('`', '')
