@@ -1,3 +1,21 @@
+#### Table of Contents
+* [Why ParmEd?](#why-parmed?)
+* [Using ParmEd](#using-parmed)
+    * [Using _parmed.py_](#using-_parmed.py_)
+    * [Using _xparmed.py_](#using-_xparmed.py_)
+* [Adjusting van der Waals interactions](#adjusting-van-der-waals-interactions)
+* [Setting up for Hamiltonian Replica Exchange Simulations](#setting-up-for-hamiltonian-replica-exchange-simulations)
+* [Changing Parameters](#changing-parameters)
+    * [Changing Bonds](#changing-bonds)
+    * [Changing Angles](#changing-angles)
+    * [Changing Dihedrals](#changing-dihedrals)
+        * [`addDihedral`](#`adddihedral`)
+* [Changing Implicit Solvent Radii](#changing-implicit-solvent-radii)
+* [Generating Stripped Topologies](#generating-stripped-topologies)
+* [ParmEd Extensions and Scripts](#parmed-extensions-and-scripts)
+
+***
+
 There are two versions of ParmEd: (1) _parmed.py_ which provides a text-based environment that operates very similarly to _cpptraj_ and (2) _xparmed.py_ which is a Tkinter-based GUI version to give a (hopefully) intuitive and point-and-click interface to ParmEd functionality.
 
 #  Why ParmEd?
