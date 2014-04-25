@@ -5,6 +5,13 @@
 * [Simulating at Constant Pressure](#simulating-at-constant-pressure)
     * [Isotropic pressure coupling](#isotropic-pressure-coupling)
     * [Anisotropic pressure coupling](#anisotropic-pressure-coupling)
+* [Restarting long simulations](#restarting-long-simulations)
+    * [Using Checkpoint Files](#using-checkpoint-files)
+        * [Creating checkpoints](#creating-checkpoints)
+        * [Using checkpoints](#using-checkpoints)
+    * [Using Restart Files](#using-restart-files)
+        * [Restarts in AMBER](#restarts-in-amber)
+        * [Restarts in CHARMM](#restarts-in-charmm)
 
 ***
 
