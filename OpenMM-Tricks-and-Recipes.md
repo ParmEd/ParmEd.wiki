@@ -145,6 +145,7 @@ There are extra arguments that specify whether the volume is allowed to change i
 Very often we want to run a simulation that is too long to run in a single process.  In this case, we would like a mechanism that would allow us to _save_ our current progress so we can restart from the same conformation in another program.
 
 There are two ways of performing this feat in general:
+
 1. Checkpoints
 2. Restart files
 
