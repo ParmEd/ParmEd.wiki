@@ -17,7 +17,7 @@
 
 This page is dedicated to sharing quick little tricks and recipes that people have figured out and implemented using OpenMM.  Please feel free to add new recipes or improve existing ones.  You are free to copy and reproduce any information you find here (and must be OK with others doing that to any material that you add).
 
-The recipes here typically start from one of the example scripts described [here for CHARMM files](http://swails.github.io/ParmEd/examples/charmm/index.html) or [here for AMBER files](http://swails.github.io.ParmEd/examples/amber/index.html) and they should be written for people familiar with these examples.
+The recipes here typically start from one of the example scripts described [here for CHARMM files](http://parmed.github.io/ParmEd/examples/charmm/index.html) or [here for AMBER files](http://parmed.github.io.ParmEd/examples/amber/index.html) and they should be written for people familiar with these examples.
 
 # Fixing atomic positions
 
@@ -31,7 +31,7 @@ I (Jason) prefer restraints, since then the protein is held quite rigid but is s
 
 This is done in OpenMM by using a `CustomExternalForce` object and adding it to the `System` object following the call to `createSystem`.
 
-The following chunk of Python code can be inserted into the sample Amber scripts [shown here](http://swails.github.io.ParmEd/examples/amber/index.html) following the call to `createSystem` and will implement positional restraints on all atoms named CA, C, or N (protein backbone).  Note in this example, we assume that `parm` is the `AmberParm` instance instantiated at the beginning of the script.
+The following chunk of Python code can be inserted into the sample Amber scripts [shown here](http://parmed.github.io.ParmEd/examples/amber/index.html) following the call to `createSystem` and will implement positional restraints on all atoms named CA, C, or N (protein backbone).  Note in this example, we assume that `parm` is the `AmberParm` instance instantiated at the beginning of the script.
 
 ```Python
 force = mm.CustomExternalForce("k*((x-x0)^2+(y-y0)^2+(z-z0)^2)")
@@ -163,7 +163,7 @@ There are two things to know about using checkpoint files: creating them and loa
 
 ### Creating checkpoints
 
-At the end of a simulation you wish to continue, you have to create a checkpoint file.  Use the explicit solvent example from either [the CHARMM examples](http://swails.github.io/ParmEd/examples/charmm/index.html) or [the AMBER examples](http://swails.github.io/ParmEd/examples/amber/index.html). At the bottom of the script, you would add the following lines:
+At the end of a simulation you wish to continue, you have to create a checkpoint file.  Use the explicit solvent example from either [the CHARMM examples](http://parmed.github.io/ParmEd/examples/charmm/index.html) or [the AMBER examples](http://parmed.github.io/ParmEd/examples/amber/index.html). At the bottom of the script, you would add the following lines:
 
 ```Python
 with open('my_checkpoint.chk', 'wb') as f:
@@ -174,7 +174,7 @@ This is it!  Your new file `my_checkpoint.chk` now contains an OpenMM checkpoint
 
 ### Using checkpoints
 
-Now let's use `my_checkpoint.chk` in a new simulation.  Let's start with your favorite example from the [AMBER](http://swails.github.io/ParmEd/examples/amber/index.html) or [CHARMM](http://swails.github.io/ParmEd/examples/charmm/index.html) example pages.
+Now let's use `my_checkpoint.chk` in a new simulation.  Let's start with your favorite example from the [AMBER](http://parmed.github.io/ParmEd/examples/amber/index.html) or [CHARMM](http://parmed.github.io/ParmEd/examples/charmm/index.html) example pages.
 
 We'll start with the CHARMM example in explicit solvent:
 
