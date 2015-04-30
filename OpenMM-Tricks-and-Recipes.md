@@ -17,7 +17,7 @@
 
 This page is dedicated to sharing quick little tricks and recipes that people have figured out and implemented using OpenMM.  Please feel free to add new recipes or improve existing ones.  You are free to copy and reproduce any information you find here (and must be OK with others doing that to any material that you add).
 
-The recipes here typically start from one of the example scripts described [here for CHARMM files](http://parmed.github.io/ParmEd/examples/charmm/index.html) or [here for AMBER files](http://parmed.github.io.ParmEd/examples/amber/index.html) and they should be written for people familiar with these examples.
+The recipes here typically start from one of the example scripts described [here for CHARMM files](http://parmed.github.io/ParmEd/html/omm_charmm.html) or [here for AMBER files](http://parmed.github.io.ParmEd/html/omm_amber.html) and they should be written for people familiar with these examples.
 
 # Fixing atomic positions
 
@@ -163,7 +163,7 @@ There are two things to know about using checkpoint files: creating them and loa
 
 ### Creating checkpoints
 
-At the end of a simulation you wish to continue, you have to create a checkpoint file.  Use the explicit solvent example from either [the CHARMM examples](http://parmed.github.io/ParmEd/examples/charmm/index.html) or [the AMBER examples](http://parmed.github.io/ParmEd/examples/amber/index.html). At the bottom of the script, you would add the following lines:
+At the end of a simulation you wish to continue, you have to create a checkpoint file.  Use the explicit solvent example from either [the CHARMM examples](http://parmed.github.io/ParmEd/html/omm_charmm.html) or [the AMBER examples](http://parmed.github.io/ParmEd/html/omm_amber.html). At the bottom of the script, you would add the following lines:
 
 ```Python
 with open('my_checkpoint.chk', 'wb') as f:
@@ -174,7 +174,7 @@ This is it!  Your new file `my_checkpoint.chk` now contains an OpenMM checkpoint
 
 ### Using checkpoints
 
-Now let's use `my_checkpoint.chk` in a new simulation.  Let's start with your favorite example from the [AMBER](http://parmed.github.io/ParmEd/examples/amber/index.html) or [CHARMM](http://parmed.github.io/ParmEd/examples/charmm/index.html) example pages.
+Now let's use `my_checkpoint.chk` in a new simulation.  Let's start with your favorite example from the [AMBER](http://parmed.github.io/ParmEd/html/omm_amber.html) or [CHARMM](http://parmed.github.io/ParmEd/html/omm_charmm.html) example pages.
 
 We'll start with the CHARMM example in explicit solvent:
 
