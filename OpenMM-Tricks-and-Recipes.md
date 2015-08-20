@@ -35,7 +35,7 @@ The following chunk of Python code can be inserted into the sample Amber scripts
 
 ```Python
 force = mm.CustomExternalForce("k*((x-x0)^2+(y-y0)^2+(z-z0)^2)")
-force.addGlobalParameter("k", 5.0)
+force.addGlobalParameter("k", 5.0*kilocalories_per_mole/angstroms**2)
 force.addPerParticleParameter("x0")
 force.addPerParticleParameter("y0")
 force.addPerParticleParameter("z0")
