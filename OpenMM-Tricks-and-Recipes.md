@@ -11,7 +11,6 @@
         * [Using checkpoints](#using-checkpoints)
     * [Using Restart Files](#using-restart-files)
         * [Restarts in AMBER](#restarts-in-amber)
-        * [Restarts in CHARMM](#restarts-in-charmm)
 
 ***
 
