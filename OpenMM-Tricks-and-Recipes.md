@@ -31,7 +31,7 @@ I (Jason) prefer restraints, since then the protein is held quite rigid but is s
 
 This is done in OpenMM by using a `CustomExternalForce` object and adding it to the `System` object following the call to `createSystem`.
 
-The following chunk of Python code can be inserted into the sample Amber scripts [shown here](http://parmed.github.io.ParmEd/examples/amber/index.html) following the call to `createSystem` and will implement positional restraints on all atoms named CA, C, or N (protein backbone).  Note in this example, we assume that `parm` is the `AmberParm` instance instantiated at the beginning of the script.
+The following chunk of Python code can be inserted into the sample OpenMM scripts [shown here](http://parmed.github.io.ParmEd/examples/amber/index.html) following the call to `createSystem` and will implement positional restraints on all atoms named CA, C, or N (protein backbone).  Note in this example, we assume that `parm` is the `Structure` instance instantiated at the beginning of the script.
 
 ```Python
 force = mm.CustomExternalForce("k*((x-x0)^2+(y-y0)^2+(z-z0)^2)")
@@ -40,64 +40,33 @@ force.addPerParticleParameter("x0")
 force.addPerParticleParameter("y0")
 force.addPerParticleParameter("z0")
 for i, atom_crd in enumerate(parm.positions):
-    if parm.atom_list[i].atname in ('CA', 'C', 'N'):
+    if parm.atoms[i].name in ('CA', 'C', 'N'):
         force.addParticle(i, atom_crd.value_in_unit(u.nanometers))
 system.addForce(force)
 ```
-
-For CHARMM systems, detecting the atom name is slightly different, and the `parm` object (instantiated from `CharmmPsfFile`) does not contain positions -- you must have used a separate object like `CharmmCrdFile`, `CharmmRstFile`, or `PDBFile` to load coordinates.  This example assumes that file was assigned to the variable name `coords` and `simtk.openmm` is imported as `mm` (as is true in all of the example scripts).
-
-```Python
-force = mm.CustomExternalForce("k*((x-x0)^2+(y-y0)^2+(z-z0)^2)")
-force.addGlobalParameter("k", 5.0*kilocalories_per_mole/angstroms**2)
-force.addPerParticleParameter("x0")
-force.addPerParticleParameter("y0")
-force.addPerParticleParameter("z0")
-for i, atom_crd in enumerate(coords.positions):
-    if parm.atom_list[i].name in ('CA', 'C', 'N'):
-        force.addParticle(i, atom_crd.value_in_unit(u.nanometers))
-system.addForce(force)
-```
-
-An example showing atom selection based on residue names is given in the next section and can be applied to the above code samples if desired.
 
 ## Particle constraints
 
 OpenMM adopts the convention that any particle with a mass of 0 will be constrained (virtual sites or lone pairs are updated with respect to their frame each time step, but particles with a mass of 0 are not).  One complication this approach introduces is that the density is reported as the total mass divided by the volume if `density=True` is requested in the `StateDataReporter` classes.  If you set a bunch of particles to have a mass of 0, the mass used in the density calculation will be wrong.  As a result, `StateDataReporter` classes take an argument `systemMass` to allow you to pass the correct mass.  Therefore, before we set the masses to 0 we should compute the total system mass so we can use it as an argument to the `StateDataReporter` if so desired.
 
-The following example code should be inserted after the call to `createSystem` in the given examples.  In this case, we will constrain all atoms that are _not_ solvent (and I will assume that we have only added sodium and chloride ions).  This code chunk assumes you are using AMBER files and that the `AmberParm` class has been instantiated with the name `parm`.
+The following example code should be inserted after the call to `createSystem` in the given examples.  In this case, we will constrain all atoms that are _not_ solvent (and I will assume that we have only added sodium and chloride ions).  This code chunk assumes you are using AMBER files and that the `Structure` subclass has been instantiated with the name `parm`.
 
 ```Python
 # First compute the system mass
 total_mass = sum(parm.parm_data['MASS']) * u.dalton
-for i, atom in enumerate(parm.atom_list):
-    if atom.residue.resname in ('WAT', 'HOH'):
+for i, atom in enumerate(parm.atoms):
+    if atom.residue.name in ('WAT', 'HOH'):
         continue # Skip these atoms
-    if atom.atname in ('Cl-', 'Na+'):
+    if atom.name in ('Cl-', 'Na+'):
         continue
     system.setParticleMass(i, 0*u.dalton)
 ```
-
-For CHARMM files (where `parm` was instantiated via `CharmmPsfFile`), the code would look like this:
-
-```Python
-# First compute the system mass
-total_mass = sum([a.mass for a in parm.atom_list]) * u.dalton
-for i, atom in enumerate(parm.atom_list):
-    if atom.residue.resname in ('WAT', 'HOH', 'TIP3'):
-        continue # Skip these atoms
-    if atom.name in ('SOD', 'CLA'):
-        continue
-    system.setParticleMass(i, 0*u.dalton)
-```
-
-At the end of your script where you start adding reporters, if you request the density be added the code should look something like this (where `AmberStateDataReporter` may be `AKMAStateDataReporter` or just `StateDataReporter`, depending on what reporter you're using and how you imported it):
 
 ```Python
 sim.reporters.append(
-        AmberStateDataReporter(sys.stdout, 100, step=True, potentialEnergy=True,
-                               kineticEnergy=True, temperature=True,
-                               volume=True, density=True, systemMass=total_mass)
+        StateDataReporter(sys.stdout, 100, step=True, potentialEnergy=True,
+                          kineticEnergy=True, temperature=True,
+                          volume=True, density=True, systemMass=total_mass)
 )
 ```
 
@@ -190,11 +159,9 @@ import simtk.openmm as mm
 import simtk.openmm.app as app
 
 # ParmEd Imports
-from chemistry.charmm.openmmloader import (OpenMMCharmmPsfFile as CharmmPsfFile,
-                                           OpenMMCharmmCrdFile as CharmmCrdFile)
-from chemistry.charmm.parameters import CharmmParameterSet
-from chemistry.amber.openmmreporters import (
-            AmberStateDataReporter as AKMAStateDataReporter)
+from parmed.charmm.openmmloader import CharmmPsfFile,CharmmCrdFile
+from parmed.charmm.parameters import CharmmParameterSet
+from parmed.openmm.reporters import StateDataReporter
 
 # Load the CHARMM files
 print('Loading CHARMM files...')
@@ -235,9 +202,9 @@ with open('my_checkpoint.chk', 'rb') as f:
 
 # Set up the reporters to report energies and coordinates every 100 steps
 sim.reporters.append(
-        AKMAStateDataReporter(sys.stdout, 100, step=True, potentialEnergy=True,
-                              kineticEnergy=True, temperature=True,
-                              volume=True, density=True)
+        StateDataReporter(sys.stdout, 100, step=True, potentialEnergy=True,
+                          kineticEnergy=True, temperature=True,
+                          volume=True, density=True)
 )
 sim.reporters.append(app.DCDReporter('ala2_solv.dcd', 100))
 
@@ -250,71 +217,6 @@ Most of this script is the same as the original example.  A few marked differenc
 
 And that's all!
 
-For completeness, the analogous Amber example is shown below (although all we had to do in this example was replace the minimization step with the checkpoint loading call):
-
-```Python
-#!/usr/bin/env python
-from __future__ import division, print_function
-
-import sys
-
-# OpenMM Imports
-import simtk.unit as u
-import simtk.openmm as mm
-import simtk.openmm.app as app
-
-# ParmEd Imports
-from chemistry.amber.openmmloader import OpenMMAmberParm as AmberParm
-from chemistry.amber.openmmreporters import (
-            AmberStateDataReporter, NetCDFReporter)
-
-# Load the CHARMM files
-print('Loading Amber files...')
-ala5_gas = AmberParm('ala5_gas.parm7', 'ala5_gas.rst7')
-
-# Create the OpenMM system
-print('Creating OpenMM System')
-system = ala5_gas.createSystem(nonbondedMethod=app.NoCutoff,
-                               constraints=app.HBonds, implicitSolvent=app.GBn2,
-                               implicitSolventSaltConc=0.1*u.moles/u.liter,
-)
-
-# Create the integrator to do Langevin dynamics
-integrator = mm.LangevinIntegrator(
-                        300*u.kelvin,       # Temperature of heat bath
-                        1.0/u.picoseconds,  # Friction coefficient
-                        2.0*u.femtoseconds, # Time step
-)
-
-# Define the platform to use; CUDA, OpenCL, CPU, or Reference. Or do not specify
-# the platform to use the default (fastest) platform
-platform = mm.Platform.getPlatformByName('CUDA')
-prop = dict(CudaPrecision='mixed') # Use mixed single/double precision
-
-# Create the Simulation object
-sim = app.Simulation(ala5_gas.topology, system, integrator, platform, prop)
-
-# Set the particle positions
-sim.context.setPositions(ala5_gas.positions)
-
-# Load the checkpoint
-with open('my_checkpoint.chk', 'rb') as f:
-    sim.context.loadCheckpoint(f.read())
-
-# Set up the reporters to report energies and coordinates every 100 steps
-sim.reporters.append(
-        AmberStateDataReporter(sys.stdout, 100, step=True, potentialEnergy=True,
-                               kineticEnergy=True, temperature=True)
-)
-sim.reporters.append(
-        NetCDFReporter('ala5_gb.nc', 100, crds=True)
-)
-
-# Run dynamics
-print('Running dynamics')
-sim.step(10000)
-```
-
 ## Using Restart Files
 
 Restart files should be familiar to Amber and CHARMM users.  For Amber users, restart files use the same format as input coordinate files.  CHARMM users, on the other hand, have a _different_ format for their restart files which more resembles the checkpoint files described above.
@@ -323,7 +225,7 @@ The OpenMM functionality in ParmEd supports reading both CHARMM and Amber-style 
 
 ### Restarts in AMBER
 
-Amber users should be familiar with their simulations in _sander_ or _pmemd_ writing out restart files periodically throughout a simulation.  You can use the ``RestartReporter`` in the ``chemistry.amber.openmmreporters`` module.  To add a `RestartReporter`, the following lines may be added to one of the Amber examples (don't forget to import ``RestartReporter`` from `chemistry.amber.openmmreporters` at the top of the script!):
+Amber users should be familiar with their simulations in _sander_ or _pmemd_ writing out restart files periodically throughout a simulation.  You can use the ``RestartReporter`` in the ``parmed.openmm.reporters`` module.  To add a `RestartReporter`, the following lines may be added to one of the Amber examples (don't forget to import ``RestartReporter`` from `parmed.openmm.reporters` at the top of the script!):
 
 ```Python
 restrt = RestartReporter('my_restart.rst7', 10000, parm.ptr('natom'), uses_pbc=True)
@@ -332,7 +234,7 @@ sim.reporters.append(restrt)
 
 In this example we assume that periodic boundary conditions are used (if your simulation uses implicit solvent, make sure you change `uses_pbc` accordingly).  We then add this to the list of reporters for our `Simulation` object. (You can also add the `netcdf=True` command to write a full-double precision restart file in the NetCDF format -- these files can be read natively by `AmberParm` and the format is automatically detected).
 
-Another little trick: if the report interval (10000 in the example above) is not a multiple of the number of MD steps you are doing, you can add the following code at the end of your program to ensure that a restart file is written out with the final positions and velocities (this is why we assigned the `RestrtReporter` to a variable before adding it to the `Simulation`!).
+Another little trick: if the report interval (10000 in the example above) is not a multiple of the number of MD steps you are doing, you can add the following code at the end of your program to ensure that a restart file is written out with the final positions and velocities (this is why we assigned the `RestartReporter` to a variable before adding it to the `Simulation`!).
 
 ```Python
 state = sim.context.getState(getPositions=True, getVelocities=True, enforcePeriodicBox=True)
@@ -348,86 +250,3 @@ sim.context.setVelocities(parm.velocities)
 ```
 
 at the same time you set the positions as well.
-
-### Restarts in CHARMM
-
-To facilitate writing restart files with all of the helpful information about your system (positions, velocities, and box vectors), two functions are provided in the `chemistry.charmm.openmmloader` module called `read_restart` and `write_restart`, respectively.  Writing restart files could not be easier.  At the very end of your script (starting from one of the CHARMM examples), add the following command:
-
-```Python
-write_restart('my_restart.restart', sim)
-```
-
-where `sim` is your `Simulation` object (don't forget to import `write_restart` from `chemistry.charmm.openmmloader` at the top of your script!)
-
-Using restarts allows you to simplify your scripts a bit.  The following code listing is taken from the explicit solvent CHARMM example and assumes you wrote `my_restart.restart` on the previous MD chunk:
-
-```Python
-#!/usr/bin/env python
-from __future__ import division, print_function
-
-import sys
-
-# OpenMM Imports
-import simtk.unit as u
-import simtk.openmm as mm
-import simtk.openmm.app as app
-
-# ParmEd Imports
-from chemistry.charmm.openmmloader import (OpenMMCharmmPsfFile as CharmmPsfFile,
-                                           read_restart, write_restart)
-from chemistry.charmm.parameters import CharmmParameterSet
-from chemistry.amber.openmmreporters import (
-            AmberStateDataReporter as AKMAStateDataReporter)
-
-# Load the CHARMM files
-print('Loading CHARMM files...')
-params = CharmmParameterSet('toppar/par_all36_prot.prm',
-                            'toppar/toppar_water_ions.str')
-ala2_solv = CharmmPsfFile('ala2_charmmgui.psf')
-ala2_crds = read_restart('my_restart.restart')
-ala2_solv.boxVectors = ala2_crds.boxVectors
-
-# Create the OpenMM system
-print('Creating OpenMM System')
-system = ala2_solv.createSystem(params, nonbondedMethod=app.PME,
-                                nonbondedCutoff=12.0*u.angstroms,
-                                constraints=app.HBonds,
-                                switchDistance=10.0*u.angstroms,
-)
-
-# Create the integrator to do Langevin dynamics
-integrator = mm.LangevinIntegrator(
-                        300*u.kelvin,       # Temperature of heat bath
-                        1.0/u.picoseconds,  # Friction coefficient
-                        2.0*u.femtoseconds, # Time step
-)
-
-# Define the platform to use; CUDA, OpenCL, CPU, or Reference. Or do not specify
-# the platform to use the default (fastest) platform
-platform = mm.Platform.getPlatformByName('CUDA')
-prop = dict(CudaPrecision='mixed') # Use mixed single/double precision
-
-# Create the Simulation object
-sim = app.Simulation(ala2_solv.topology, system, integrator, platform, prop)
-
-# Set the particle positions and velocities
-sim.context.setPositions(ala2_crds.positions)
-sim.context.setVelocities(ala2_crds.velocities)
-
-# Set up the reporters to report energies and coordinates every 100 steps
-sim.reporters.append(
-        AKMAStateDataReporter(sys.stdout, 100, step=True, potentialEnergy=True,
-                              kineticEnergy=True, temperature=True,
-                              volume=True, density=True)
-)
-sim.reporters.append(app.DCDReporter('ala2_solv.dcd', 100))
-
-# Run dynamics
-print('Running dynamics')
-sim.step(10000)
-
-# Write another restart file
-write_restart('my_restart2.restart', sim)
-```
-
-In the above example, notice that we got rid of the code computing the box and just used the information in the restart file instead.  Likewise, we also set the velocities on the `Context` from the restart file as well.
