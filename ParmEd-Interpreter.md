@@ -1,8 +1,8 @@
 #### Table of Contents
 * [Why ParmEd?](#why-parmed?)
 * [Using ParmEd](#using-parmed)
-    * [Using _parmed.py_](#using-_parmed.py_)
-    * [Using _xparmed.py_](#using-_xparmed.py_)
+    * [Using _parmed_](#using-_parmed_)
+    * [Using _xparmed_](#using-_xparmed_)
 * [Adjusting van der Waals interactions](#adjusting-van-der-waals-interactions)
 * [Setting up for Hamiltonian Replica Exchange Simulations](#setting-up-for-hamiltonian-replica-exchange-simulations)
 * [Changing Parameters](#changing-parameters)
@@ -16,7 +16,7 @@
 
 ***
 
-There are two versions of ParmEd: (1) _parmed.py_ which provides a text-based environment that operates very similarly to _cpptraj_ and (2) _xparmed.py_ which is a Tkinter-based GUI version to give a (hopefully) intuitive and point-and-click interface to ParmEd functionality.
+There are two versions of ParmEd: (1) _parmed_ which provides a text-based environment that operates very similarly to _cpptraj_ and (2) _xparmed_ which is a Tkinter-based GUI version to give a (hopefully) intuitive and point-and-click interface to ParmEd functionality.
 
 #  Why ParmEd?
 
@@ -28,12 +28,12 @@ While this program gives you a ton of flexibility with topology files, that flex
 
 # Using ParmEd
 
-## Using _parmed.py_
+## Using _parmed_
 
-This is the graphical, _cpptraj_-like interface to the ParmEd functionality.  Like _cpptraj_, _parmed.py_ can be run using the syntax:
+This is the graphical, _cpptraj_-like interface to the ParmEd functionality.  Like _cpptraj_, _parmed_ can be run using the syntax:
 
 ```
-parmed.py [<prmtop>] [<script>]
+parmed [<prmtop>] [<script>]
 ```
 
 If you do not supply a `script` with ParmEd commands, it will read your commands from standard input, just like ptraj.
@@ -41,7 +41,7 @@ If you do not supply a `script` with ParmEd commands, it will read your commands
 If you want help at any point, just use the `help [<action>]` command.  If you do not provide an `action`, you get a detailed overview of all available commands.  If you do provide an `action`, you will get a detailed overview of how to use that particular action and what it does.  Shown below is an example:
 
 ```
-bash$ ./parmed.py -n
+bash$ ./parmed -n
 Reading input from STDIN...
 > help
 
@@ -75,24 +75,24 @@ You can output a topology file at any time using `outparm prmtop_name`.  There i
 
 All command names are case-insensitive (but all arguments provided to these commands are case _sensitive_)
 
-## Using _xparmed.py_
+## Using _xparmed_
 
 The GUI version of ParmEd is a simple GUI that just provides every action as a button.  To run it, use the command:
 
 ```
-xparmed.py [<prmtop>]
+xparmed [<prmtop>]
 ```
 
-Note that _xparmed.py_ will not take a script.  If you do not provide a _prmtop_, you will get a file selection box to pick one.  If you do provide a _prmtop_, it will automatically be loaded.
+Note that _xparmed_ will not take a script.  If you do not provide a _prmtop_, you will get a file selection box to pick one.  If you do provide a _prmtop_, it will automatically be loaded.
 
 After you've loaded a prmtop, you'll get a window that looks like the following:
 
 ![xParmEd Window](http://jswails.wdfiles.com/local--files/parmed/xparmed_window.png)
 
-A couple notes about using _xparmed.py_:
+A couple notes about using _xparmed_:
 
 1. There is no `setOverwrite` command, since the file dialogs automatically ask you if you want to overwrite a file.
-2. It cannot be scripted -- for scripting purposes use _parmed.py_
+2. It cannot be scripted -- for scripting purposes use _parmed_
 
 # Adjusting van der Waals interactions
 
@@ -164,5 +164,5 @@ You can strip atoms that are involved in bonds with atoms that aren't stripped -
 I have tried to make ParmEd easily extendable and more useful in three ways:
 
 1.  I have exposed a ParmEd API in Python so you can write your own Python scripts and use the ParmEd machinery that is already present.
-2.  `parmed.py` has a built-in Python interpreter (limited for security) so you can perform tasks that ParmEd does not explicitly support.
+2.  `parmed` has a built-in Python interpreter so you can perform tasks that ParmEd does not explicitly support. **WARNING:** Make sure you trust the source of any script you try to run with the `-e` flag, since it can run arbitrary code. Better would be to understand what it is doing at every line so you can be confident it will not cause problems.
 3.  There is a `source` command that will load a ParmEd script and execute every command inside it. This is useful for creating "actions" that can be performed as a combination of existing actions.
