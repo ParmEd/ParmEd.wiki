@@ -158,7 +158,7 @@ import simtk.openmm as mm
 import simtk.openmm.app as app
 
 # ParmEd Imports
-from parmed.charmm.openmmloader import CharmmPsfFile,CharmmCrdFile
+from parmed.charmmimport CharmmPsfFile,C harmmCrdFile
 from parmed.charmm.parameters import CharmmParameterSet
 from parmed.openmm.reporters import StateDataReporter
 
@@ -245,7 +245,11 @@ Note on the above: `enforcePeriodicBox` should be set to `False` if you are not 
 To _use_ a restart file, just use the restart file name you generated in the `AmberParm` declaration at the top of the script and make sure you add the line
 
 ```Python
-sim.context.setVelocities(parm.velocities)
+sim.context.setVelocities(parm.velocities[0] * u.angstrom/u.picosecond)
 ```
 
-at the same time you set the positions as well.
+at the same time you set the positions as well.  Note that if your system has periodic boundary conditions, you should also set the box vectors from those in the restart file. You can do that like so:
+
+```Python
+sim.context.setPeriodicBoxVectors(*parm.box_vectors)
+```
