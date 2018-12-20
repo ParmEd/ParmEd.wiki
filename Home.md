@@ -39,7 +39,7 @@ There are two executable programs distributed with ParmEd: ``parmed.py`` and ``x
 
 The classes provided in the `parmed` package provide a simple(r) interface to Amber and CHARMM files and the data they contain using a set of Python classes that can be used in your own Python scripts.
 
-The documentation is generated automatically using `sphinx` and is available on the main ParmEd webpage: <http://swails.github.io/ParmEd/parmed>
+The documentation is generated automatically using `sphinx` and is available on the main ParmEd webpage: <http://parmed.github.io/ParmEd/parmed>
 
 A summary of the major classes and the files that they parse (and use to set up their internal data structures) is listed below:
 
