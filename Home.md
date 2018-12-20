@@ -2,9 +2,9 @@
 * [ParmEd: The Parameter file Editor](#parmed:-the-parameter-file-editor)
 * [What is ParmEd](#what-is-parmed)
     * [The ParmEd interpreter](#the-parmed-interpreter)
-    * [The `chemistry` package and API](#the-chemistry-package-and-api)
+    * [The `parmed` package and API](#the-parmed-package-and-api)
     * [The `ParmedTools` package and API](#the-parmedtools-package-and-api)
-    * [Using the OpenMM API in `chemistry`](#using-the-openmm-api-in-chemistry)
+    * [Using the OpenMM API in `parmed`](#using-the-openmm-api-in-parmed)
         * [Running a simulation with Amber files](#running-a-simulation-with-amber-files)
         * [Running a simulation with CHARMM files](#running-a-simulation-with-charmm-files)
         * [Some tricks and recipes for OpenMM Simulations](#some-tricks-and-recipes-for-openmm-simulations)
@@ -35,11 +35,11 @@ There are two executable programs distributed with ParmEd: ``parmed.py`` and ``x
 
 [[Click here for ParmEd intepreter instructions|ParmEd Interpreter]]
 
-## The `chemistry` package and API
+## The `parmed` package and API
 
-The classes provided in the `chemistry` package provide a simple(r) interface to Amber and CHARMM files and the data they contain using a set of Python classes that can be used in your own Python scripts.
+The classes provided in the `parmed` package provide a simple(r) interface to Amber and CHARMM files and the data they contain using a set of Python classes that can be used in your own Python scripts.
 
-The documentation is generated automatically using `sphinx` and is available on the main ParmEd webpage: <http://swails.github.io/ParmEd/chemistry>
+The documentation is generated automatically using `sphinx` and is available on the main ParmEd webpage: <http://swails.github.io/ParmEd/parmed>
 
 A summary of the major classes and the files that they parse (and use to set up their internal data structures) is listed below:
 
@@ -63,58 +63,52 @@ CHARMM-related classes
 
 ---------------------------------------------------
 
-\* A 3rd-party package capable of reading and writing NetCDF files is required (`scipy`, `netCDF4`, or `ScientificPython`)
+\* Performant NetCDF trajectory/restart file writing requires the `netCDF4` Python package
 
 \*\* Only the atom types and parameter types are parsed from these files
 
 \*\*\* These classes only support reading the data from these files. All other classes support both reading and writing.
 
-## The `ParmedTools` package and API
+## The `parmed.tools` package and API
 
-The `ParmedTools` Python package allows you to incorporate the actions available in the ParmEd interpreter (see above) directly in your Python scripts.  This gives added flexibility for reusing core ParmEd functionality inside your own scripts.  The translation between an `Action`'s use in the interpreter and its use via the API in your own Python program is simple and flexible. You must first import the desired action and instantiate a prmtop class (`AmberParm`, `ChamberParm`, `TinkerParm`, or one of its OpenMM-enabled equivalents).  The command-line you would use for that action in the interpreter can then be applied either as a single-string argument or each argument can be given a separate string (and keyword arguments can be specified as arbitrary keyword-pairs).  You must then run the `execute()` command for that action (casting the action to a ``str`` will yield the printout seen in the ParmEd interpreter).  An example for ``addLJType`` is shown below
+The `parmed.tools` Python package allows you to incorporate the actions available in the ParmEd interpreter (see above) directly in your Python scripts.  This gives added flexibility for reusing core ParmEd functionality inside your own scripts.  The translation between an `Action`'s use in the interpreter and its use via the API in your own Python program is simple and flexible. You must first import the desired action and instantiate a prmtop class (`AmberParm`, `ChamberParm`, `TinkerParm`, or one of its OpenMM-enabled equivalents).  The command-line you would use for that action in the interpreter can then be applied either as a single-string argument or each argument can be given a separate string (and keyword arguments can be specified as arbitrary keyword-pairs).  You must then run the `execute()` command for that action (casting the action to a ``str`` will yield the printout seen in the ParmEd interpreter).  An example for ``addLJType`` is shown below
 
 ```
-from chemistry.amber.readparm import AmberParm
-from ParmedTools import addLJType
+from parmed import load_file
+from parmed.tools import addLJType
 
-parm = AmberParm('your.prmtop')
+parm = load_file('your.prmtop')
 act = addLJType(parm, '@1 radius 1.0 epsilon 0.5')
-print str(act)
+print(str(act))
 act.execute()
 ```
 
 Alternatively, the following syntax also works
 
 ```
-from chemistry.amber.readparm import AmberParm
-from ParmedTools import addLJType
+from parmed.amber.readparm import AmberParm
+from parmed.tools import addLJType
 
 parm = AmberParm('your.prmtop')
 act = addLJType(parm, '@1', radius=1.0, epsilon=0.5)
-print str(act)
+print(str(act))
 act.execute()
 ```
 
-## Using the OpenMM API in `chemistry`
+## Using the OpenMM API in `parmed`
 
 ParmEd includes classes for running simulations using OpenMM.  So far, OpenMM `System` objects capable of performing energy, force, and molecular dynamics calculations can be created for ``AmberParm``, ``ChamberParm``, and ``CharmmPsfFile`` objects.
 
-### Running a simulation with Amber files
+### Running a simulation with Amber, CHARMM, or GROMACS files
 
-The ``OpenMMAmberParm`` and ``OpenMMChamberParm`` classes in ``chemistry.amber.openmmloader`` can be used to perform calculations with OpenMM directly.
+Any `Structure` subclass that was instantiated with parameters can be used to perform calculations with OpenMM directly. For Amber and GROMACS files, that means reading a topology file (prmtop) and coordinate file. For CHARMM, a PSF file contains only the connectivity -- parameters need to be loaded separately using the `load_parameters` method on the CHARMM PSF instance.
 
-These files provide an almost identical interface as the Amber file classes in OpenMM's application layer, but these classes are compatible with the ParmEd API and they work for old-style topology files.
+These files provide an almost identical interface as the Amber file classes in OpenMM's application layer, but these classes are compatible with the ParmEd API and they work for old-style Amber topology files.
 
-[Click here to see some examples for running OpenMM Simulations with Amber files](http://swails.github.io/ParmEd/examples/amber/index.html)
-
-### Running a simulation with CHARMM files
-
-The ``OpenMMCharmmPsfFile`` class in ``chemistry.charmm.openmmloader`` can be used to perform calculations with OpenMM directly.  These files have a very similar interface as the Amber file classes described above. 
-
-[Click here to see some examples for running OpenMM Simulations with CHARMM files](http://swails.github.io/ParmEd/examples/charmm/index.html)
+[Click here to see some examples for running OpenMM Simulations with Amber files](http://parmed.github.io/ParmEd/examples/amber/index.html)
 
 ### Some tricks and recipes for OpenMM Simulations
 
-OpenMM is designed to be a highly flexible library.  That comes with a cost -- it's not always clear if you can do something you want to or how to do it.  I've created a page where people can share their tricks and bits of wisdom through code samples and brief explanations on this Wiki.  Many of them assume familiarity with the AMBER or CHARMM Python examples available [here](http://swails.github.io/ParmEd/examples/index.html).
+OpenMM is designed to be a highly flexible library.  That comes with a cost -- it's not always clear if you can do something you want to or how to do it.  I've created a page where people can share their tricks and bits of wisdom through code samples and brief explanations on this Wiki.  Many of them assume familiarity with the AMBER or CHARMM Python examples available [here](http://parmed.github.io/ParmEd/examples/index.html).
 
 [Click here to visit the page of OpenMM Tricks and Recipes](OpenMM-Tricks-And-Recipes)
