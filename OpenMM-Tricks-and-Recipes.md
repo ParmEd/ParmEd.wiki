@@ -158,7 +158,7 @@ import simtk.openmm as mm
 import simtk.openmm.app as app
 
 # ParmEd Imports
-from parmed.charmmimport CharmmPsfFile,C harmmCrdFile
+from parmed.charmm import CharmmPsfFile, CharmmCrdFile
 from parmed.charmm.parameters import CharmmParameterSet
 from parmed.openmm.reporters import StateDataReporter
 
