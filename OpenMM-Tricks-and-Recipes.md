@@ -227,11 +227,11 @@ The OpenMM functionality in ParmEd supports reading both CHARMM and Amber-style 
 Amber users should be familiar with their simulations in _sander_ or _pmemd_ writing out restart files periodically throughout a simulation.  You can use the ``RestartReporter`` in the ``parmed.openmm.reporters`` module.  To add a `RestartReporter`, the following lines may be added to one of the Amber examples (don't forget to import ``RestartReporter`` from `parmed.openmm.reporters` at the top of the script!):
 
 ```Python
-restrt = RestartReporter('my_restart.rst7', 10000, parm.ptr('natom'), uses_pbc=True)
+restrt = RestartReporter('my_restart.rst7', 10000, parm.ptr('natom'))
 sim.reporters.append(restrt)
 ```
 
-In this example we assume that periodic boundary conditions are used (if your simulation uses implicit solvent, make sure you change `uses_pbc` accordingly).  We then add this to the list of reporters for our `Simulation` object. (You can also add the `netcdf=True` command to write a full-double precision restart file in the NetCDF format -- these files can be read natively by `AmberParm` and the format is automatically detected).
+In this example we add the `RestartReporter` to the list of reporters for our `Simulation` object. (You can also add the `netcdf=True` command to write a full-double precision restart file in the NetCDF format -- these files can be read natively by `AmberParm` and the format is automatically detected).
 
 Another little trick: if the report interval (10000 in the example above) is not a multiple of the number of MD steps you are doing, you can add the following code at the end of your program to ensure that a restart file is written out with the final positions and velocities (this is why we assigned the `RestartReporter` to a variable before adding it to the `Simulation`!).
 
@@ -240,7 +240,7 @@ state = sim.context.getState(getPositions=True, getVelocities=True, enforcePerio
 restrt.report(sim, state)
 ```
 
-Note on the above: `enforcePeriodicBox` should be set to `False` if you are not using periodic boundary conditions.
+Note on the above: `enforcePeriodicBox` should be set to `False` if you are not using periodic boundary conditions *or do not want the coordinates to be "wrapped" into a common triclinic cell*.
 
 To _use_ a restart file, just use the restart file name you generated in the `AmberParm` declaration at the top of the script and make sure you add the line
 
